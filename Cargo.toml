@@ -51,6 +51,7 @@ name = "fleet"
 path = "src/main.rs"
 
 [dependencies]
+sentinela-core = { git = "https://github.com/pleme-io/sentinela", rev = "fc644ad191348662f09cdf5ec8f6f414b6b20d51" }
 clap = { version = "4.5", features = ["derive", "cargo"] }
 anyhow = "1.0"
 serde = { version = "1.0", features = ["derive"] }

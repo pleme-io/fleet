@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
-  "cargo_lock_sha256": "75ff317c7e642af7ac7ff5c20572dc62d61eaa0704e7d0cfc662efb082d733ac",
+  "cargo_lock_sha256": "e003d3580f8777f3080fe1bc1225895dbd4fe770d8b0e90464b5db30e6ec87d3",
   "manifest_sha256": {
-    "Cargo.toml": "b2ca80be05b4e0cbb9176a2e8f0995ee44c1e42128a2135570ac141307bb865a"
+    "Cargo.toml": "7f6b3110d2f250b47e118216b1b645958285a575f159b5de132ccde6a963ef27"
   },
   "target_resolves": {
     "base": {
@@ -116,6 +116,11 @@
           "std"
         ]
       },
+      "arrayvec-0.7.9": {
+        "runtime_dependencies": [],
+        "build_dependencies": [],
+        "features": []
+      },
       "async-trait-0.1.92": {
         "runtime_dependencies": [
           {
@@ -187,6 +192,37 @@
           "default",
           "std"
         ]
+      },
+      "cc-1.11.2": {
+        "runtime_dependencies": [
+          {
+            "name": "find_msvc_tools",
+            "package_key": "find-msvc-tools-0.1.15",
+            "kind": "normal",
+            "features": [],
+            "uses_default_features": true,
+            "optional": false,
+            "target": null,
+            "tree": "target"
+          },
+          {
+            "name": "shlex",
+            "package_key": "shlex-2.0.1",
+            "kind": "normal",
+            "features": [],
+            "uses_default_features": true,
+            "optional": false,
+            "target": null,
+            "tree": "target"
+          }
+        ],
+        "build_dependencies": [],
+        "features": []
+      },
+      "cfg-if-1.0.5": {
+        "runtime_dependencies": [],
+        "build_dependencies": [],
+        "features": []
       },
       "chrono-0.4.45": {
         "runtime_dependencies": [
@@ -402,6 +438,24 @@
         "build_dependencies": [],
         "features": []
       },
+      "constant_time_eq-0.6.2": {
+        "runtime_dependencies": [],
+        "build_dependencies": [
+          {
+            "name": "rustversion",
+            "package_key": "rustversion-1.0.23",
+            "kind": "build",
+            "features": [],
+            "uses_default_features": true,
+            "optional": false,
+            "target": null,
+            "tree": "host"
+          }
+        ],
+        "features": [
+          "std"
+        ]
+      },
       "darling-0.23.0": {
         "runtime_dependencies": [
           {
@@ -576,6 +630,11 @@
         "features": [
           "std"
         ]
+      },
+      "find-msvc-tools-0.1.15": {
+        "runtime_dependencies": [],
+        "build_dependencies": [],
+        "features": []
       },
       "fs4-0.9.1": {
         "runtime_dependencies": [
@@ -1134,6 +1193,16 @@
             "tree": "target"
           },
           {
+            "name": "sentinela_core",
+            "package_key": "sentinela-core-0.1.43-fc644ad191348662f09cdf5ec8f6f414b6b20d51",
+            "kind": "normal",
+            "features": [],
+            "uses_default_features": true,
+            "optional": false,
+            "target": null,
+            "tree": "target"
+          },
+          {
             "name": "serde",
             "package_key": "serde-1.0.229",
             "kind": "normal",
@@ -1512,6 +1581,11 @@
         "build_dependencies": [],
         "features": []
       },
+      "rustversion-1.0.23": {
+        "runtime_dependencies": [],
+        "build_dependencies": [],
+        "features": []
+      },
       "ryu-1.0.23": {
         "runtime_dependencies": [],
         "build_dependencies": [],
@@ -1728,6 +1802,64 @@
           {
             "name": "syn",
             "package_key": "syn-3.0.10",
+            "kind": "normal",
+            "features": [],
+            "uses_default_features": true,
+            "optional": false,
+            "target": null,
+            "tree": "target"
+          }
+        ],
+        "build_dependencies": [],
+        "features": []
+      },
+      "sentinela-core-0.1.43-fc644ad191348662f09cdf5ec8f6f414b6b20d51": {
+        "runtime_dependencies": [
+          {
+            "name": "blake3",
+            "package_key": "blake3-1.8.9",
+            "kind": "normal",
+            "features": [],
+            "uses_default_features": true,
+            "optional": false,
+            "target": null,
+            "tree": "target"
+          },
+          {
+            "name": "serde",
+            "package_key": "serde-1.0.229",
+            "kind": "normal",
+            "features": [
+              "derive"
+            ],
+            "uses_default_features": true,
+            "optional": false,
+            "target": null,
+            "tree": "target"
+          },
+          {
+            "name": "serde_json",
+            "package_key": "serde_json-1.0.154",
+            "kind": "normal",
+            "features": [],
+            "uses_default_features": true,
+            "optional": false,
+            "target": null,
+            "tree": "target"
+          },
+          {
+            "name": "thiserror",
+            "package_key": "thiserror-2.0.21",
+            "kind": "normal",
+            "features": [],
+            "uses_default_features": true,
+            "optional": false,
+            "target": null,
+            "tree": "target"
+          },
+          {
+            "name": "tracing",
+            "package_key": "tracing-0.1.44",
             "kind": "normal",
             "features": [],
             "uses_default_features": true,
@@ -2019,6 +2151,14 @@
         ],
         "build_dependencies": [],
         "features": []
+      },
+      "shlex-2.0.1": {
+        "runtime_dependencies": [],
+        "build_dependencies": [],
+        "features": [
+          "default",
+          "std"
+        ]
       },
       "slab-0.4.12": {
         "runtime_dependencies": [],
@@ -2467,6 +2607,56 @@
     "targets": {
       "aarch64-apple-darwin": {
         "overrides": {
+          "blake3-1.8.9": {
+            "runtime_dependencies": [
+              {
+                "name": "arrayvec",
+                "package_key": "arrayvec-0.7.9",
+                "kind": "normal",
+                "features": [],
+                "uses_default_features": false,
+                "optional": false,
+                "target": null,
+                "tree": "target"
+              },
+              {
+                "name": "cfg_if",
+                "package_key": "cfg-if-1.0.5",
+                "kind": "normal",
+                "features": [],
+                "uses_default_features": true,
+                "optional": false,
+                "target": null,
+                "tree": "target"
+              },
+              {
+                "name": "constant_time_eq",
+                "package_key": "constant_time_eq-0.6.2",
+                "kind": "normal",
+                "features": [],
+                "uses_default_features": false,
+                "optional": false,
+                "target": null,
+                "tree": "target"
+              }
+            ],
+            "build_dependencies": [
+              {
+                "name": "cc",
+                "package_key": "cc-1.11.2",
+                "kind": "build",
+                "features": [],
+                "uses_default_features": true,
+                "optional": false,
+                "target": null,
+                "tree": "host"
+              }
+            ],
+            "features": [
+              "default",
+              "std"
+            ]
+          },
           "core-foundation-sys-0.8.7": {
             "runtime_dependencies": [],
             "build_dependencies": [],
@@ -2570,6 +2760,56 @@
       },
       "aarch64-unknown-linux-gnu": {
         "overrides": {
+          "blake3-1.8.9": {
+            "runtime_dependencies": [
+              {
+                "name": "arrayvec",
+                "package_key": "arrayvec-0.7.9",
+                "kind": "normal",
+                "features": [],
+                "uses_default_features": false,
+                "optional": false,
+                "target": null,
+                "tree": "target"
+              },
+              {
+                "name": "cfg_if",
+                "package_key": "cfg-if-1.0.5",
+                "kind": "normal",
+                "features": [],
+                "uses_default_features": true,
+                "optional": false,
+                "target": null,
+                "tree": "target"
+              },
+              {
+                "name": "constant_time_eq",
+                "package_key": "constant_time_eq-0.6.2",
+                "kind": "normal",
+                "features": [],
+                "uses_default_features": false,
+                "optional": false,
+                "target": null,
+                "tree": "target"
+              }
+            ],
+            "build_dependencies": [
+              {
+                "name": "cc",
+                "package_key": "cc-1.11.2",
+                "kind": "build",
+                "features": [],
+                "uses_default_features": true,
+                "optional": false,
+                "target": null,
+                "tree": "host"
+              }
+            ],
+            "features": [
+              "default",
+              "std"
+            ]
+          },
           "iana-time-zone-0.1.65": {
             "runtime_dependencies": [],
             "build_dependencies": [],
@@ -2695,6 +2935,56 @@
       },
       "aarch64-unknown-linux-musl": {
         "overrides": {
+          "blake3-1.8.9": {
+            "runtime_dependencies": [
+              {
+                "name": "arrayvec",
+                "package_key": "arrayvec-0.7.9",
+                "kind": "normal",
+                "features": [],
+                "uses_default_features": false,
+                "optional": false,
+                "target": null,
+                "tree": "target"
+              },
+              {
+                "name": "cfg_if",
+                "package_key": "cfg-if-1.0.5",
+                "kind": "normal",
+                "features": [],
+                "uses_default_features": true,
+                "optional": false,
+                "target": null,
+                "tree": "target"
+              },
+              {
+                "name": "constant_time_eq",
+                "package_key": "constant_time_eq-0.6.2",
+                "kind": "normal",
+                "features": [],
+                "uses_default_features": false,
+                "optional": false,
+                "target": null,
+                "tree": "target"
+              }
+            ],
+            "build_dependencies": [
+              {
+                "name": "cc",
+                "package_key": "cc-1.11.2",
+                "kind": "build",
+                "features": [],
+                "uses_default_features": true,
+                "optional": false,
+                "target": null,
+                "tree": "host"
+              }
+            ],
+            "features": [
+              "default",
+              "std"
+            ]
+          },
           "iana-time-zone-0.1.65": {
             "runtime_dependencies": [],
             "build_dependencies": [],
@@ -2820,6 +3110,66 @@
       },
       "x86_64-apple-darwin": {
         "overrides": {
+          "blake3-1.8.9": {
+            "runtime_dependencies": [
+              {
+                "name": "arrayvec",
+                "package_key": "arrayvec-0.7.9",
+                "kind": "normal",
+                "features": [],
+                "uses_default_features": false,
+                "optional": false,
+                "target": null,
+                "tree": "target"
+              },
+              {
+                "name": "cfg_if",
+                "package_key": "cfg-if-1.0.5",
+                "kind": "normal",
+                "features": [],
+                "uses_default_features": true,
+                "optional": false,
+                "target": null,
+                "tree": "target"
+              },
+              {
+                "name": "constant_time_eq",
+                "package_key": "constant_time_eq-0.6.2",
+                "kind": "normal",
+                "features": [],
+                "uses_default_features": false,
+                "optional": false,
+                "target": null,
+                "tree": "target"
+              },
+              {
+                "name": "cpufeatures",
+                "package_key": "cpufeatures-0.3.2",
+                "kind": "normal",
+                "features": [],
+                "uses_default_features": true,
+                "optional": false,
+                "target": "cfg(any(target_arch = \"x86\", target_arch = \"x86_64\"))",
+                "tree": "target"
+              }
+            ],
+            "build_dependencies": [
+              {
+                "name": "cc",
+                "package_key": "cc-1.11.2",
+                "kind": "build",
+                "features": [],
+                "uses_default_features": true,
+                "optional": false,
+                "target": null,
+                "tree": "host"
+              }
+            ],
+            "features": [
+              "default",
+              "std"
+            ]
+          },
           "core-foundation-sys-0.8.7": {
             "runtime_dependencies": [],
             "build_dependencies": [],
@@ -2827,6 +3177,11 @@
               "default",
               "link"
             ]
+          },
+          "cpufeatures-0.3.2": {
+            "runtime_dependencies": [],
+            "build_dependencies": [],
+            "features": []
           },
           "iana-time-zone-0.1.65": {
             "runtime_dependencies": [
@@ -2923,6 +3278,71 @@
       },
       "x86_64-unknown-linux-gnu": {
         "overrides": {
+          "blake3-1.8.9": {
+            "runtime_dependencies": [
+              {
+                "name": "arrayvec",
+                "package_key": "arrayvec-0.7.9",
+                "kind": "normal",
+                "features": [],
+                "uses_default_features": false,
+                "optional": false,
+                "target": null,
+                "tree": "target"
+              },
+              {
+                "name": "cfg_if",
+                "package_key": "cfg-if-1.0.5",
+                "kind": "normal",
+                "features": [],
+                "uses_default_features": true,
+                "optional": false,
+                "target": null,
+                "tree": "target"
+              },
+              {
+                "name": "constant_time_eq",
+                "package_key": "constant_time_eq-0.6.2",
+                "kind": "normal",
+                "features": [],
+                "uses_default_features": false,
+                "optional": false,
+                "target": null,
+                "tree": "target"
+              },
+              {
+                "name": "cpufeatures",
+                "package_key": "cpufeatures-0.3.2",
+                "kind": "normal",
+                "features": [],
+                "uses_default_features": true,
+                "optional": false,
+                "target": "cfg(any(target_arch = \"x86\", target_arch = \"x86_64\"))",
+                "tree": "target"
+              }
+            ],
+            "build_dependencies": [
+              {
+                "name": "cc",
+                "package_key": "cc-1.11.2",
+                "kind": "build",
+                "features": [],
+                "uses_default_features": true,
+                "optional": false,
+                "target": null,
+                "tree": "host"
+              }
+            ],
+            "features": [
+              "default",
+              "std"
+            ]
+          },
+          "cpufeatures-0.3.2": {
+            "runtime_dependencies": [],
+            "build_dependencies": [],
+            "features": []
+          },
           "iana-time-zone-0.1.65": {
             "runtime_dependencies": [],
             "build_dependencies": [],
@@ -3048,6 +3468,71 @@
       },
       "x86_64-unknown-linux-musl": {
         "overrides": {
+          "blake3-1.8.9": {
+            "runtime_dependencies": [
+              {
+                "name": "arrayvec",
+                "package_key": "arrayvec-0.7.9",
+                "kind": "normal",
+                "features": [],
+                "uses_default_features": false,
+                "optional": false,
+                "target": null,
+                "tree": "target"
+              },
+              {
+                "name": "cfg_if",
+                "package_key": "cfg-if-1.0.5",
+                "kind": "normal",
+                "features": [],
+                "uses_default_features": true,
+                "optional": false,
+                "target": null,
+                "tree": "target"
+              },
+              {
+                "name": "constant_time_eq",
+                "package_key": "constant_time_eq-0.6.2",
+                "kind": "normal",
+                "features": [],
+                "uses_default_features": false,
+                "optional": false,
+                "target": null,
+                "tree": "target"
+              },
+              {
+                "name": "cpufeatures",
+                "package_key": "cpufeatures-0.3.2",
+                "kind": "normal",
+                "features": [],
+                "uses_default_features": true,
+                "optional": false,
+                "target": "cfg(any(target_arch = \"x86\", target_arch = \"x86_64\"))",
+                "tree": "target"
+              }
+            ],
+            "build_dependencies": [
+              {
+                "name": "cc",
+                "package_key": "cc-1.11.2",
+                "kind": "build",
+                "features": [],
+                "uses_default_features": true,
+                "optional": false,
+                "target": null,
+                "tree": "host"
+              }
+            ],
+            "features": [
+              "default",
+              "std"
+            ]
+          },
+          "cpufeatures-0.3.2": {
+            "runtime_dependencies": [],
+            "build_dependencies": [],
+            "features": []
+          },
           "iana-time-zone-0.1.65": {
             "runtime_dependencies": [],
             "build_dependencies": [],
@@ -3190,6 +3675,9 @@
       "edition": "2021",
       "build_script": "build.rs"
     },
+    "arrayvec-0.7.9": {
+      "edition": "2018"
+    },
     "async-trait-0.1.92": {
       "edition": "2021",
       "proc_macro": true
@@ -3203,8 +3691,18 @@
     "bitflags-2.13.2": {
       "edition": "2021"
     },
+    "blake3-1.8.9": {
+      "edition": "2024",
+      "build_script": "build.rs"
+    },
     "bytes-1.12.1": {
       "edition": "2021"
+    },
+    "cc-1.11.2": {
+      "edition": "2021"
+    },
+    "cfg-if-1.0.5": {
+      "edition": "2018"
     },
     "chrono-0.4.45": {
       "edition": "2021"
@@ -3234,8 +3732,16 @@
     "colored-2.2.0": {
       "edition": "2021"
     },
+    "constant_time_eq-0.6.2": {
+      "edition": "2021",
+      "build_script": "build.rs"
+    },
     "core-foundation-sys-0.8.7": {
       "edition": "2018"
+    },
+    "cpufeatures-0.3.2": {
+      "edition": "2024",
+      "build_script": "build.rs"
     },
     "darling-0.23.0": {
       "edition": "2021"
@@ -3255,6 +3761,9 @@
     },
     "errno-0.3.15": {
       "edition": "2018"
+    },
+    "find-msvc-tools-0.1.15": {
+      "edition": "2021"
     },
     "fs4-0.9.1": {
       "edition": "2021"
@@ -3372,6 +3881,11 @@
       "edition": "2021",
       "build_script": "build.rs"
     },
+    "rustversion-1.0.23": {
+      "edition": "2018",
+      "proc_macro": true,
+      "build_script": "build/build.rs"
+    },
     "ryu-1.0.23": {
       "edition": "2021"
     },
@@ -3389,6 +3903,9 @@
     "schemars_derive-1.2.3": {
       "edition": "2021",
       "proc_macro": true
+    },
+    "sentinela-core-0.1.43-fc644ad191348662f09cdf5ec8f6f414b6b20d51": {
+      "edition": "2024"
     },
     "serde-1.0.229": {
       "edition": "2021",
@@ -3422,6 +3939,9 @@
     },
     "serde_yaml_ng-0.10.0": {
       "edition": "2021"
+    },
+    "shlex-2.0.1": {
+      "edition": "2018"
     },
     "slab-0.4.12": {
       "edition": "2018"
@@ -3487,6 +4007,8 @@
       "build_script": "build.rs"
     }
   },
-  "git_nar_sha256": {},
+  "git_nar_sha256": {
+    "sentinela-core-0.1.43-fc644ad191348662f09cdf5ec8f6f414b6b20d51": "sha256-K6bxKSkyxXTeFZS5kb3MnjrSRrWw6Loh0cq3FmkZONw="
+  },
   "flake_metadata": {}
 }

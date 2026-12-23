@@ -27,6 +27,7 @@
 //! evidence-gated verdict.
 
 use anyhow::Result;
+use sentinela_core::{Health, Outcome};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
@@ -449,25 +450,6 @@ fn read_heartbeat(path: &Path) -> Heartbeat {
 /// Tail-read on purpose: the chain reached 31 MB on ryn, and this runs on
 /// the `fleet rebuild` path where parsing it whole is a real cost paid for
 /// two fields near the end.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum ReceiptHealth {
-    Converged,
-    Benign,
-    Broken,
-    Held,
-    Unknown,
-}
-
-fn receipt_health(kind: &str) -> ReceiptHealth {
-    match kind {
-        "activated" | "probation" | "verified" | "busy_overridden" => ReceiptHealth::Converged,
-        "deferred" => ReceiptHealth::Benign,
-        "failed" | "rolled_back" => ReceiptHealth::Broken,
-        "ahead" => ReceiptHealth::Held,
-        _ => ReceiptHealth::Unknown,
-    }
-}
-
 fn read_chain_tail(path: &Path) -> (Option<String>, Option<u64>) {
     const TAIL: u64 = 64 * 1024;
     let Ok(meta) = std::fs::metadata(path) else {
@@ -523,10 +505,10 @@ fn read_chain_tail(path: &Path) -> (Option<String>, Option<u64>) {
         if let Some(k) = t.strip_prefix("kind:") {
             let kind = k.trim().to_owned();
             if !settled {
-                match receipt_health(&kind) {
-                    ReceiptHealth::Converged | ReceiptHealth::Held => settled = true,
-                    ReceiptHealth::Broken => streak += 1,
-                    ReceiptHealth::Benign | ReceiptHealth::Unknown => {}
+                match Outcome::health_of_kind(&kind) {
+                    Some(Health::Converged | Health::Held) => settled = true,
+                    Some(Health::Broken) => streak += 1,
+                    Some(Health::Benign) | None => {}
                 }
             }
             pending_kind = Some(kind);
@@ -1160,22 +1142,6 @@ mod tests {
         );
         assert_eq!(doc.consecutive_failures, Some(2));
         assert_eq!(doc.verdict, FAILING, "{:?}", doc.reason);
-    }
-
-    #[test]
-    fn every_sentinela_outcome_kind_has_the_health_sentinela_gives_it() {
-        for (kind, health) in [
-            ("activated", ReceiptHealth::Converged),
-            ("probation", ReceiptHealth::Converged),
-            ("verified", ReceiptHealth::Converged),
-            ("busy_overridden", ReceiptHealth::Converged),
-            ("deferred", ReceiptHealth::Benign),
-            ("failed", ReceiptHealth::Broken),
-            ("rolled_back", ReceiptHealth::Broken),
-            ("ahead", ReceiptHealth::Held),
-        ] {
-            assert_eq!(receipt_health(kind), health, "{kind}");
-        }
     }
 
     #[test]
