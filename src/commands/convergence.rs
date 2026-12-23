@@ -449,6 +449,25 @@ fn read_heartbeat(path: &Path) -> Heartbeat {
 /// Tail-read on purpose: the chain reached 31 MB on ryn, and this runs on
 /// the `fleet rebuild` path where parsing it whole is a real cost paid for
 /// two fields near the end.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum ReceiptHealth {
+    Converged,
+    Benign,
+    Broken,
+    Held,
+    Unknown,
+}
+
+fn receipt_health(kind: &str) -> ReceiptHealth {
+    match kind {
+        "activated" | "probation" | "verified" | "busy_overridden" => ReceiptHealth::Converged,
+        "deferred" => ReceiptHealth::Benign,
+        "failed" | "rolled_back" => ReceiptHealth::Broken,
+        "ahead" => ReceiptHealth::Held,
+        _ => ReceiptHealth::Unknown,
+    }
+}
+
 fn read_chain_tail(path: &Path) -> (Option<String>, Option<u64>) {
     const TAIL: u64 = 64 * 1024;
     let Ok(meta) = std::fs::metadata(path) else {
@@ -498,15 +517,17 @@ fn read_chain_tail(path: &Path) -> (Option<String>, Option<u64>) {
     // Corrected: remember the `kind:` just seen, and attach the NEXT `rev:`,
     // which in reverse order is that same entry's rev.
     let mut pending_kind: Option<String> = None;
-    let mut held = false;
+    let mut settled = false;
     for line in raw.lines().rev() {
         let t = line.trim();
         if let Some(k) = t.strip_prefix("kind:") {
             let kind = k.trim().to_owned();
-            if kind == "ahead" {
-                held = true;
-            } else if kind != "activated" && !held {
-                streak += 1;
+            if !settled {
+                match receipt_health(&kind) {
+                    ReceiptHealth::Converged | ReceiptHealth::Held => settled = true,
+                    ReceiptHealth::Broken => streak += 1,
+                    ReceiptHealth::Benign | ReceiptHealth::Unknown => {}
+                }
             }
             pending_kind = Some(kind);
         } else if let Some(r) = t.strip_prefix("rev:") {
@@ -1083,6 +1104,78 @@ mod tests {
         );
         assert_eq!(v, AHEAD);
         assert!(why.unwrap().contains("80743c3"));
+    }
+
+    fn cid_chain(tail: &str) -> String {
+        format!(
+            "- seq: 2357\n  rev: 074e6d42aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n  outcome:\n    kind: failed\n    error: x\n\
+- seq: 2366\n  rev: 3126f518872a4cf4593a93ce5fe2227213b05759\n  outcome:\n    kind: activated\n    generation: 1498\n\
+- seq: 2367\n  rev: 3126f518872a4cf4593a93ce5fe2227213b05759\n  outcome:\n    kind: probation\n    generation: 1498\n    previous_generation: 1497\n\
+- seq: 2368\n  rev: 3126f518872a4cf4593a93ce5fe2227213b05759\n  outcome:\n    kind: verified\n    generation: 1498\n    passes: 2\n{tail}"
+        )
+    }
+
+    fn cid_heartbeat(now: u64, head: &str) -> String {
+        format!(
+            "{{\"at_unix_ms\":{},\"outcome\":\"settling\",\"phase\":\"resolved\",\
+             \"head_rev\":\"{head}\",\"poll_seconds\":60}}",
+            (now - 11) * 1000
+        )
+    }
+
+    #[test]
+    fn probation_and_verified_after_an_activation_are_not_failed_ticks() {
+        let now = 1_798_015_000;
+        let head = "869c9332297e3870cdf3c9d2c3655d72bd66d619";
+        let doc = read_back_chain_at(
+            "cid-verified",
+            &cid_heartbeat(now, head),
+            "receipts.yaml",
+            &cid_chain(""),
+            now,
+        );
+        assert_eq!(doc.consecutive_failures, Some(0));
+        assert_ne!(doc.verdict, FAILING, "{:?}", doc.reason);
+        assert_eq!(
+            doc.deployed_rev.as_deref(),
+            Some("3126f518872a4cf4593a93ce5fe2227213b05759")
+        );
+    }
+
+    #[test]
+    fn a_failure_after_a_verified_activation_still_counts() {
+        let now = 1_798_015_000;
+        let head = "869c9332297e3870cdf3c9d2c3655d72bd66d619";
+        let tail = format!(
+            "- seq: 2369\n  rev: {head}\n  outcome:\n    kind: deferred\n    newer: {head}\n\
+- seq: 2370\n  rev: {head}\n  outcome:\n    kind: failed\n    error: x\n\
+- seq: 2371\n  rev: {head}\n  outcome:\n    kind: rolled_back\n    generation: 1499\n"
+        );
+        let doc = read_back_chain_at(
+            "cid-failed",
+            &cid_heartbeat(now, head),
+            "receipts.yaml",
+            &cid_chain(&tail),
+            now,
+        );
+        assert_eq!(doc.consecutive_failures, Some(2));
+        assert_eq!(doc.verdict, FAILING, "{:?}", doc.reason);
+    }
+
+    #[test]
+    fn every_sentinela_outcome_kind_has_the_health_sentinela_gives_it() {
+        for (kind, health) in [
+            ("activated", ReceiptHealth::Converged),
+            ("probation", ReceiptHealth::Converged),
+            ("verified", ReceiptHealth::Converged),
+            ("busy_overridden", ReceiptHealth::Converged),
+            ("deferred", ReceiptHealth::Benign),
+            ("failed", ReceiptHealth::Broken),
+            ("rolled_back", ReceiptHealth::Broken),
+            ("ahead", ReceiptHealth::Held),
+        ] {
+            assert_eq!(receipt_health(kind), health, "{kind}");
+        }
     }
 
     #[test]

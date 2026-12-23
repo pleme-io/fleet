@@ -589,6 +589,14 @@ pub fn flake_dir() -> String {
 mod timeout_tests {
     use super::*;
 
+    fn soft_only(secs: u64) -> Option<Ceiling> {
+        Some(Ceiling {
+            soft: Duration::from_secs(secs),
+            stall: Duration::ZERO,
+            hard: None,
+        })
+    }
+
     fn with_env<T>(val: Option<&str>, f: impl FnOnce() -> T) -> T {
         let prev = std::env::var("FLEET_REBUILD_TIMEOUT_SECS").ok();
         match val {
@@ -613,25 +621,25 @@ mod timeout_tests {
         // Default: a rebuild must NEVER be able to hang forever.
         with_env(None, || {
             assert_eq!(
-                rebuild_timeout(),
+                rebuild_ceiling().map(|c| c.soft),
                 Some(Duration::from_secs(DEFAULT_REBUILD_TIMEOUT_SECS)),
                 "default must be a finite ceiling"
             );
         });
 
         // Explicit opt-out, for a genuinely longer build.
-        with_env(Some("0"), || assert_eq!(rebuild_timeout(), None));
+        with_env(Some("0"), || assert_eq!(rebuild_ceiling().map(|c| c.soft), None));
 
         // Explicit value honoured.
         with_env(Some("120"), || {
-            assert_eq!(rebuild_timeout(), Some(Duration::from_secs(120)))
+            assert_eq!(rebuild_ceiling().map(|c| c.soft), Some(Duration::from_secs(120)))
         });
 
         // Garbage falls back to the CEILING, never to "no ceiling" — a typo
         // must not silently restore hang-forever.
         with_env(Some("banana"), || {
             assert_eq!(
-                rebuild_timeout(),
+                rebuild_ceiling().map(|c| c.soft),
                 Some(Duration::from_secs(DEFAULT_REBUILD_TIMEOUT_SECS))
             )
         });
@@ -644,7 +652,7 @@ mod timeout_tests {
         let mut c = Command::new("sleep");
         c.arg("600");
         let start = Instant::now();
-        let err = run_command_timed(&mut c, Some(Duration::from_secs(2)))
+        let err = run_command_timed(&mut c, soft_only(2))
             .expect_err("a hanging command must fail, not block");
         assert!(
             start.elapsed() < Duration::from_secs(30),
@@ -652,7 +660,7 @@ mod timeout_tests {
         );
         let msg = format!("{err}");
         assert!(
-            msg.contains("was killed"),
+            msg.contains("was killed") || msg.contains("the kill of process tree"),
             "error must say it killed the process: {msg}"
         );
         assert!(
@@ -673,22 +681,22 @@ mod timeout_tests {
     fn the_bail_text_names_log_progress_not_cpu() {
         let mut c = Command::new("sleep");
         c.arg("600");
-        let err = run_command_timed(&mut c, Some(Duration::from_secs(2))).expect_err("must fail");
+        let err = run_command_timed(&mut c, soft_only(2)).expect_err("must fail");
         let msg = format!("{err}");
         assert!(
-            msg.contains("wc -l"),
+            msg.contains("wrote no build-log line"),
             "must give the log-progress check: {msg}"
         );
         assert!(
-            msg.contains("NOT cpu%"),
-            "must explicitly warn cpu% is not the signal: {msg}"
+            !msg.contains("cpu"),
+            "must not offer cpu% as the signal: {msg}"
         );
     }
 
     #[test]
     fn a_fast_command_still_succeeds() {
         let mut c = Command::new("true");
-        assert!(run_command_timed(&mut c, Some(Duration::from_secs(30))).is_ok());
+        assert!(run_command_timed(&mut c, soft_only(30)).is_ok());
     }
 
     fn plain_error(err: &anyhow::Error) -> String {
@@ -712,7 +720,7 @@ mod timeout_tests {
              echo '       last 1 log lines: boom' >&2; \
              exit 3",
         ]);
-        let err = run_command_teed(&mut c, Some(Duration::from_secs(30)), tee)
+        let err = run_command_teed(&mut c, soft_only(30), tee)
             .expect_err("exit 3 must fail");
         let shown = plain_error(&err);
         assert_eq!(
@@ -738,7 +746,7 @@ mod timeout_tests {
     fn with_no_error_line_the_cause_is_the_last_lines() {
         let mut c = Command::new("sh");
         c.args(["-c", "echo 'something broke' >&2; exit 1"]);
-        let err = run_command_teed(&mut c, Some(Duration::from_secs(30)), StderrTee::Pipe)
+        let err = run_command_teed(&mut c, soft_only(30), StderrTee::Pipe)
             .expect_err("must fail");
         assert_eq!(
             plain_error(&err),
@@ -765,6 +773,6 @@ mod timeout_tests {
     #[test]
     fn a_failing_command_still_reports_its_exit_code() {
         let mut c = Command::new("false");
-        assert!(run_command_timed(&mut c, Some(Duration::from_secs(30))).is_err());
+        assert!(run_command_timed(&mut c, soft_only(30)).is_err());
     }
 }
