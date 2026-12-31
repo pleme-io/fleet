@@ -318,6 +318,18 @@ pub fn classify(
     if let Some(n) = failures.filter(|n| *n > 0) {
         return (FAILING, Some(format!("{n} consecutive failed ticks")));
     }
+    if let (Some(d), Some(h), TickPhase::Resolved, Some("inert")) =
+        (deployed, head, phase, last_outcome)
+    {
+        return (
+            CONVERGED,
+            Some(format!(
+                "branch HEAD {} changes no machine since the deployed {}",
+                short(h),
+                short(d)
+            )),
+        );
+    }
     match (deployed, head) {
         (Some(d), Some(h)) if d != h => (
             BEHIND,
@@ -1086,6 +1098,26 @@ mod tests {
         );
         assert_eq!(v, AHEAD);
         assert!(why.unwrap().contains("80743c3"));
+    }
+
+    #[test]
+    fn a_head_that_changes_no_machine_reads_converged_unless_the_loop_fails() {
+        let verdict = |failures, outcome| {
+            classify(
+                Some(REV),
+                Some("80743c30aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"),
+                Some(30),
+                Some(POLL),
+                Some(failures),
+                Some(outcome),
+                DONE,
+                BUDGET,
+            )
+            .0
+        };
+        assert_eq!(verdict(0, "inert"), CONVERGED);
+        assert_eq!(verdict(1, "inert"), FAILING);
+        assert_eq!(verdict(0, "unchanged"), BEHIND);
     }
 
     fn cid_chain(tail: &str) -> String {
